@@ -1,11 +1,13 @@
 :root {
-    --primary: #1f6feb;
-    --accent: #f59e0b;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --bg: #f8fafc;
+    --primary: #5d8c64;
+    --primary-strong: #006e3f;
+    --accent: #7ba882;
+    --accent-soft: #a8d5ba;
+    --text: #1d3f2c;
+    --muted: #4f6b56;
+    --bg: #e8f5e9;
     --card: #ffffff;
-    --border: #e5e7eb;
+    --border: #a8d5ba;
 }
 
 * {
@@ -61,9 +63,9 @@ a {
 }
 
 .nav-role {
-    border: 1px solid #c7d2fe;
-    background: #eef2ff;
-    color: #3730a3;
+    border: 1px solid #A8D5BA;
+    background: #E8F5E9;
+    color: #006e3f;
     font-size: 11px;
     font-weight: 700;
     padding: 3px 7px;
@@ -126,9 +128,9 @@ section {
 
 .tag-badge {
     display: inline-flex;
-    border: 1px solid #bae6fd;
-    background: #ecfeff;
-    color: #155e75;
+    border: 1px solid #A8D5BA;
+    background: #E8F5E9;
+    color: #006e3f;
     border-radius: 999px;
     padding: 3px 8px;
     font-size: 11px;
@@ -164,20 +166,20 @@ section {
 }
 
 .tag-chip:hover {
-    border-color: #7dd3fc;
-    color: #0c4a6e;
-    background: #f0f9ff;
+    border-color: #A8D5BA;
+    color: #006e3f;
+    background: #E8F5E9;
 }
 
 .tag-chip.is-active {
-    border-color: #0ea5e9;
-    background: #e0f2fe;
-    color: #075985;
+    border-color: #5D8C64;
+    background: #E8F5E9;
+    color: #006e3f;
     font-weight: 600;
 }
 
 .search-highlight {
-    background: #fef08a;
+    background: #A8D5BA;
     color: #111827;
     border-radius: 3px;
     padding: 0 2px;
@@ -185,9 +187,9 @@ section {
 
 .score-badge {
     display: inline-flex;
-    border: 1px solid #fcd34d;
-    background: #fffbeb;
-    color: #92400e;
+    border: 1px solid #A8D5BA;
+    background: #E8F5E9;
+    color: #006e3f;
     border-radius: 999px;
     padding: 2px 8px;
     font-size: 11px;

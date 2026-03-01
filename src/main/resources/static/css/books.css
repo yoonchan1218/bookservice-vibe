@@ -4,9 +4,9 @@
 }
 
 .form-message {
-    border: 1px solid #bfdbfe;
-    background: #eff6ff;
-    color: #1d4ed8;
+    border: 1px solid #A8D5BA;
+    background: #E8F5E9;
+    color: #006e3f;
     border-radius: 10px;
     padding: 10px 12px;
     margin-top: 0;
@@ -15,8 +15,8 @@
 }
 
 .library-hero {
-    background: linear-gradient(140deg, #fff, #ecfeff);
-    border: 1px solid #dbeafe;
+    background: linear-gradient(140deg, #fff, #E8F5E9);
+    border: 1px solid #A8D5BA;
     border-radius: 16px;
     padding: 20px;
     margin-bottom: 16px;
@@ -27,7 +27,7 @@
     font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #0f766e;
+    color: #006e3f;
     font-weight: 700;
 }
 
@@ -70,7 +70,7 @@
 
 .book-card {
     background: #fff;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 14px;
     overflow: hidden;
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
@@ -92,7 +92,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    background: #e2e8f0;
+    background: #E8F5E9;
 }
 
 .book-card-body {
@@ -123,15 +123,15 @@
 }
 
 .status-badge {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    color: #1e3a8a;
+    background: #E8F5E9;
+    border: 1px solid #A8D5BA;
+    color: #006e3f;
 }
 
 .category-badge {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    color: #166534;
+    background: #E8F5E9;
+    border: 1px solid #A8D5BA;
+    color: #006e3f;
 }
 
 .book-card-desc {
@@ -177,7 +177,7 @@
     grid-template-columns: 250px 1fr;
     gap: 20px;
     background: #fff;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 16px;
     padding: 18px;
 }
@@ -185,7 +185,7 @@
 .book-hero img {
     width: 100%;
     border-radius: 10px;
-    background: #e2e8f0;
+    background: #E8F5E9;
 }
 
 .book-hero-main h1 {
@@ -218,7 +218,7 @@
 
 .book-section {
     margin-top: 18px;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 14px;
     background: #fff;
     padding: 16px;
@@ -259,7 +259,7 @@
     margin: 0;
     border: 1px dashed #cbd5e1;
     border-radius: 10px;
-    background: #f8fafc;
+    background: #E8F5E9;
     padding: 10px;
     color: #334155;
     line-height: 1.65;
@@ -297,8 +297,8 @@
 }
 
 .reading-mode .book-section {
-    background: #fffaf0;
-    border-color: #f1e2c5;
+    background: #E8F5E9;
+    border-color: #A8D5BA;
 }
 
 .reading-mode .book-section p,

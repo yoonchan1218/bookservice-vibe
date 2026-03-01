@@ -16,8 +16,8 @@
 }
 
 .stats-hero {
-    background: linear-gradient(145deg, #ffffff, #eff6ff);
-    border: 1px solid #dbeafe;
+    background: linear-gradient(145deg, #ffffff, #E8F5E9);
+    border: 1px solid #A8D5BA;
     border-radius: 16px;
     padding: 20px;
     margin-bottom: 16px;
@@ -28,7 +28,7 @@
     font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #1d4ed8;
+    color: #006e3f;
     font-weight: 700;
 }
 
@@ -63,7 +63,7 @@
     justify-content: flex-start;
     gap: 8px;
     background: #fff;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 12px;
     padding: 10px;
     margin-bottom: 10px;
@@ -109,7 +109,7 @@
 
 .stat-card {
     background: #fff;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 14px;
     padding: 14px;
 }
@@ -145,14 +145,14 @@
     width: 100%;
     height: 8px;
     border-radius: 999px;
-    background: #e2e8f0;
+    background: #E8F5E9;
     overflow: hidden;
 }
 
 .progress-fill {
     width: 0;
     height: 100%;
-    background: linear-gradient(90deg, #1f6feb, #0ea5e9);
+    background: linear-gradient(90deg, #5D8C64, #5D8C64);
     transition: width 0.25s ease;
 }
 
@@ -165,9 +165,9 @@
 .achievement-badge {
     display: inline-flex;
     margin: 8px 0 0;
-    border: 1px solid #fcd34d;
-    background: #fffbeb;
-    color: #92400e;
+    border: 1px solid #A8D5BA;
+    background: #E8F5E9;
+    color: #006e3f;
     border-radius: 999px;
     padding: 3px 9px;
     font-size: 11px;
@@ -183,7 +183,7 @@
 
 .chart-card {
     background: #fff;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 14px;
     padding: 14px;
 }
@@ -224,8 +224,8 @@
     width: 100%;
     height: 150px;
     border-radius: 10px;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
+    background: #E8F5E9;
+    border: 1px solid #E8F5E9;
     display: flex;
     align-items: end;
     overflow: hidden;
@@ -234,7 +234,7 @@
 .monthly-bar-fill {
     width: 100%;
     border-radius: 8px 8px 0 0;
-    background: linear-gradient(180deg, #38bdf8, #2563eb);
+    background: linear-gradient(180deg, #7BA882, #5D8C64);
     transition: height 0.25s ease;
 }
 
@@ -263,14 +263,14 @@
     font-size: 10px;
     font-weight: 700;
     border: 1px solid #cbd5e1;
-    background: #f8fafc;
+    background: #E8F5E9;
     color: #475569;
 }
 
 .delta-chip.is-positive {
-    border-color: #86efac;
-    background: #f0fdf4;
-    color: #166534;
+    border-color: #A8D5BA;
+    background: #E8F5E9;
+    color: #006e3f;
 }
 
 .delta-chip.is-negative {
@@ -281,7 +281,7 @@
 
 .delta-chip.is-neutral {
     border-color: #cbd5e1;
-    background: #f8fafc;
+    background: #E8F5E9;
     color: #475569;
 }
 
@@ -306,7 +306,7 @@
 .category-track {
     height: 8px;
     border-radius: 999px;
-    background: #e2e8f0;
+    background: #E8F5E9;
     overflow: hidden;
 }
 
@@ -317,12 +317,12 @@
 .category-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    background: linear-gradient(90deg, #7BA882, #5D8C64);
 }
 
 .calendar-card {
     background: #fff;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 14px;
     padding: 14px;
 }
@@ -385,9 +385,9 @@
 .calendar-day {
     width: 100%;
     min-height: 66px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #E8F5E9;
     border-radius: 10px;
-    background: #f8fafc;
+    background: #E8F5E9;
     display: grid;
     justify-items: center;
     align-content: center;
@@ -407,22 +407,22 @@
 }
 
 .calendar-day.is-low {
-    background: #ecfeff;
-    border-color: #bae6fd;
+    background: #E8F5E9;
+    border-color: #A8D5BA;
 }
 
 .calendar-day.is-medium {
-    background: #dbeafe;
-    border-color: #93c5fd;
+    background: #A8D5BA;
+    border-color: #A8D5BA;
 }
 
 .calendar-day.is-high {
-    background: #bfdbfe;
-    border-color: #60a5fa;
+    background: #A8D5BA;
+    border-color: #A8D5BA;
 }
 
 .calendar-day.is-selected {
-    border-color: #1d4ed8;
+    border-color: #006e3f;
     box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
 }
 
@@ -430,7 +430,7 @@
 .year-flow-card .btn:focus-visible,
 .calendar-month-nav .btn:focus-visible,
 .stats-filter .btn:focus-visible {
-    outline: 2px solid #1d4ed8;
+    outline: 2px solid #006e3f;
     outline-offset: 2px;
 }
 
@@ -442,9 +442,9 @@
 
 .calendar-detail-panel {
     margin-top: 12px;
-    border: 1px solid #dbe4ef;
+    border: 1px solid #A8D5BA;
     border-radius: 12px;
-    background: #f8fafc;
+    background: #E8F5E9;
     padding: 12px;
 }
 
@@ -466,7 +466,7 @@
 }
 
 .calendar-detail-metrics > div {
-    border: 1px solid #e2e8f0;
+    border: 1px solid #E8F5E9;
     border-radius: 10px;
     background: #fff;
     padding: 10px;
@@ -487,7 +487,7 @@
 .stats-empty-guide {
     margin-top: 16px;
     border: 1px dashed #cbd5e1;
-    background: #f8fafc;
+    background: #E8F5E9;
     border-radius: 14px;
     padding: 14px;
 }
@@ -518,13 +518,13 @@
 .skeleton-text {
     color: transparent !important;
     border-radius: 6px;
-    background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 50%, #e2e8f0 100%);
+    background: linear-gradient(90deg, #E8F5E9 0%, #E8F5E9 50%, #E8F5E9 100%);
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.2s linear infinite;
 }
 
 .skeleton-fill {
-    background: linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%) !important;
+    background: linear-gradient(90deg, #cbd5e1 0%, #E8F5E9 50%, #cbd5e1 100%) !important;
     background-size: 200% 100% !important;
     animation: skeleton-shimmer 1.2s linear infinite;
 }

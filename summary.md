@@ -409,6 +409,35 @@
 - 단계 종료 커밋
   - `fix(config): move server port and add error log tracking`
 
+## 2-16) 이번 턴 반영(UI 테마 통합: 그린 팔레트 전면 적용)
+
+- 요청 팔레트 기반 전역 테마 적용
+  - 핵심 색상:
+    - `#7BA882`
+    - `#5D8C64`
+    - `#E8F5E9`
+    - `#A8D5BA`
+    - `#006e3f` (`hsl(154.36deg 100% 21.57%)`)
+- 적용 범위
+  - 공통 토큰: `static/css/common.css` (`:root` 컬러 변수 재정의)
+  - 화면 스타일 전역 정렬:
+    - `static/css/admin.css`
+    - `static/css/auth.css`
+    - `static/css/books.css`
+    - `static/css/common.css`
+    - `static/css/home.css`
+    - `static/css/post.css`
+    - `static/css/stats.css`
+- 반영 방식
+  - 기존 블루/퍼플/시안 계열 하드코딩을 팔레트 기반 그린 톤으로 치환
+  - 위험/에러(레드) 컬러는 가시성/의미 보존을 위해 유지
+  - 최종 CSS 색상 유니크 셋이 요청 팔레트 + 중립(그레이/화이트) 중심으로 정리됨
+- 다음 작업
+  - 사용성 검증: 모바일/데스크톱에서 대비(특히 버튼/배지/차트) 육안 QA
+  - `5단계` 선행 준비: Quotes/Vocabulary DTO/테이블 초안 설계
+- 단계 종료 커밋
+  - `feat(ui): apply green palette across site styles`
+
 ## 3) 페이지 구성 목표
 
 ### 3-1. Home (`/`)
