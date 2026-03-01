@@ -39,6 +39,37 @@
     font-size: 14px;
 }
 
+.auth-inline-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.auth-inline-row input {
+    flex: 1;
+}
+
+.auth-check-btn {
+    flex: 0 0 auto;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+}
+
+.auth-inline-message {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.auth-inline-message.is-success {
+    color: #006e3f;
+}
+
+.auth-inline-message.is-error {
+    color: #b91c1c;
+}
+
 .auth-submit {
     margin-top: 8px;
 }
@@ -52,6 +83,10 @@
 .auth-help a {
     color: var(--primary);
     font-weight: 600;
+}
+
+.auth-help-secondary {
+    margin-top: 8px;
 }
 
 .auth-error,

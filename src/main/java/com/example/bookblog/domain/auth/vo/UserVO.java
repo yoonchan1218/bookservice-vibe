@@ -8,6 +8,7 @@ public class UserVO {
 
     private Long id;
     private String username;
+    private String email;
     private String passwordHash;
     private String nickname;
     private UserRole role;
@@ -28,6 +29,14 @@ public class UserVO {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getPasswordHash() {

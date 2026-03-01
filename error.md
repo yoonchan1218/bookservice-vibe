@@ -130,3 +130,51 @@
 ### 8) 재발 방지
 - 개발 실행 명령에 `GRADLE_USER_HOME` 로컬 경로를 명시하여 wrapper lock 권한 충돌을 방지한다.
 - 기본 포트를 `28080`으로 유지하고, 재충돌 시 즉시 점유 PID를 확인 후 포트 정책 문서에 반영한다.
+
+---
+
+## ERR-2026-03-01-003
+
+### 1) 발생 시각
+- 2026-03-01 (인증/인코딩 기능 검증 중)
+
+### 2) 증상
+- 스모크 검증 스크립트에서 홈 API 변수명을 `$home`으로 사용했을 때 PowerShell 런타임 에러 발생:
+  - `Cannot overwrite variable HOME because it is read-only or constant.`
+- 같은 검증 구간에서 기본 포트(`28080`) 점유 상태로 `bootRun`이 실패:
+  - `Web server failed to start. Port 28080 was already in use.`
+
+### 3) 영향
+- 검증 자동화 로그가 오염되어 실제 기능 성공 여부 판별이 지연됨.
+- 인증 API/홈 인코딩 검증을 1회 재실행해야 했음.
+
+### 4) 원인 분석
+- 확정 원인 A (스크립트 변수 충돌):
+  - PowerShell의 예약/상수 변수인 `HOME`과 동일한 이름(`$home`)을 검증 스크립트에서 사용.
+- 확정 원인 B (검증 환경 포트 충돌):
+  - 로컬에서 `28080`을 선점한 프로세스가 존재한 상태에서 동일 포트로 `bootRun` 수행.
+
+### 5) 관련 파일/코드
+- 검증 실행 명령 스크립트(세션 내 임시 PowerShell 명령)
+- 포트 설정 파일:
+  - `src/main/resources/application.yml`
+  - `src/main/resources/application.yaml`
+
+### 6) 해결 과정
+1. 검증 스크립트 변수명을 `$homeData`로 변경해 예약 변수 충돌 제거.
+2. 검증 시에는 임시 포트(`28180`)로 실행해 포트 점유 영향을 분리.
+3. 홈 API/인증 API/복구 페이지를 재검증.
+4. DB 직접 조회로 한글 데이터 정상 저장(UTF-8 HEX) 여부까지 재확인.
+
+### 7) 검증
+- `GET /api/home/overview` 첫 제목:
+  - `클린 코드 리뷰` 일치 확인
+- 인증 관련:
+  - `GET /api/auth/check-username?username=admin` -> `available=false`
+  - `GET /api/auth/check-email?email=admin@booklog.local` -> `available=false`
+  - `GET /auth/find-id` -> `200`
+  - `GET /auth/reset-password` -> `200`
+
+### 8) 재발 방지
+- PowerShell 검증 스크립트에서 예약 변수명(`HOME`, `PID` 등) 재사용 금지.
+- 스모크 테스트는 고정 포트 외 검증용 대체 포트를 사용해 환경 의존성을 낮춘다.

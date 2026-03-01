@@ -3,6 +3,7 @@ package com.example.bookblog.domain.auth.dto;
 public class SignupForm {
 
     private String username;
+    private String email;
     private String password;
     private String passwordConfirm;
     private String nickname;
@@ -13,6 +14,14 @@ public class SignupForm {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getPassword() {

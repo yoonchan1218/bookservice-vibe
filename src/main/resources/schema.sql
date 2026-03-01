@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS users (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(50) NOT NULL UNIQUE,
+  email VARCHAR(120) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   nickname VARCHAR(50) NOT NULL,
   role ENUM('ADMIN','EDITOR') NOT NULL DEFAULT 'EDITOR',
@@ -269,6 +270,59 @@ SET @books_sql := IF(
 PREPARE books_stmt FROM @books_sql;
 EXECUTE books_stmt;
 DEALLOCATE PREPARE books_stmt;
+
+SET @users_col_exists := (
+  SELECT COUNT(*)
+  FROM INFORMATION_SCHEMA.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'users'
+    AND COLUMN_NAME = 'email'
+);
+SET @users_sql := IF(
+  @users_col_exists = 0,
+  "ALTER TABLE users ADD COLUMN email VARCHAR(120) NULL AFTER username",
+  "SELECT 1"
+);
+PREPARE users_stmt FROM @users_sql;
+EXECUTE users_stmt;
+DEALLOCATE PREPARE users_stmt;
+
+UPDATE users
+SET email = CONCAT(username, '@booklog.local')
+WHERE email IS NULL OR TRIM(email) = '';
+
+SET @users_email_index_exists := (
+  SELECT COUNT(*)
+  FROM INFORMATION_SCHEMA.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'users'
+    AND INDEX_NAME = 'uk_users_email'
+);
+SET @users_sql := IF(
+  @users_email_index_exists = 0,
+  "ALTER TABLE users ADD UNIQUE INDEX uk_users_email (email)",
+  "SELECT 1"
+);
+PREPARE users_stmt FROM @users_sql;
+EXECUTE users_stmt;
+DEALLOCATE PREPARE users_stmt;
+
+SET @users_email_nullable := (
+  SELECT IFNULL(IS_NULLABLE, 'NO')
+  FROM INFORMATION_SCHEMA.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'users'
+    AND COLUMN_NAME = 'email'
+  LIMIT 1
+);
+SET @users_sql := IF(
+  @users_email_nullable = 'YES',
+  "ALTER TABLE users MODIFY COLUMN email VARCHAR(120) NOT NULL",
+  "SELECT 1"
+);
+PREPARE users_stmt FROM @users_sql;
+EXECUTE users_stmt;
+DEALLOCATE PREPARE users_stmt;
 
 -- NOTE:
 -- `spring.sql.init.mode=always` 환경에서 재기동 시 중복 생성 오류를 피하기 위해

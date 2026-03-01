@@ -12,6 +12,7 @@ public class AuthConverter {
     public UserVO toUserVO(SignupForm signupForm, String encodedPassword, UserRole userRole) {
         UserVO userVO = new UserVO();
         userVO.setUsername(trim(signupForm.getUsername()));
+        userVO.setEmail(trim(signupForm.getEmail()));
         userVO.setPasswordHash(encodedPassword);
         userVO.setNickname(trim(signupForm.getNickname()));
         userVO.setRole(userRole);

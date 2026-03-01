@@ -1,7 +1,9 @@
 package com.example.bookblog.domain.auth.controller;
 
 import com.example.bookblog.domain.auth.AuthSessionConst;
+import com.example.bookblog.domain.auth.dto.FindUsernameForm;
 import com.example.bookblog.domain.auth.dto.LoginForm;
+import com.example.bookblog.domain.auth.dto.ResetPasswordForm;
 import com.example.bookblog.domain.auth.dto.SignupForm;
 import com.example.bookblog.domain.auth.model.SessionUser;
 import com.example.bookblog.domain.auth.service.AuthService;
@@ -60,6 +62,70 @@ public class AuthController {
             model.addAttribute("loginForm", loginForm);
         }
         return "auth/login";
+    }
+
+    @GetMapping("/auth/find-id")
+    public String findIdForm(Model model) {
+        if (!model.containsAttribute("findUsernameForm")) {
+            model.addAttribute("findUsernameForm", new FindUsernameForm());
+        }
+        return "auth/find-id";
+    }
+
+    @PostMapping("/auth/find-id")
+    public String findId(
+            @ModelAttribute("findUsernameForm") FindUsernameForm form,
+            RedirectAttributes redirectAttributes
+    ) {
+        String email = form.getEmail() == null ? "" : form.getEmail().trim();
+        if (email.isEmpty()) {
+            redirectAttributes.addFlashAttribute("findIdError", "이메일을 입력해 주세요.");
+            redirectAttributes.addFlashAttribute("findUsernameForm", form);
+            return "redirect:/auth/find-id";
+        }
+
+        return authService.findUsernameByEmail(email)
+                .map(username -> {
+                    redirectAttributes.addFlashAttribute(
+                            "findIdMessage",
+                            "가입된 아이디는 '" + username + "' 입니다."
+                    );
+                    return "redirect:/auth/find-id";
+                })
+                .orElseGet(() -> {
+                    redirectAttributes.addFlashAttribute("findIdError", "일치하는 계정을 찾을 수 없습니다.");
+                    redirectAttributes.addFlashAttribute("findUsernameForm", form);
+                    return "redirect:/auth/find-id";
+                });
+    }
+
+    @GetMapping("/auth/reset-password")
+    public String resetPasswordForm(Model model) {
+        if (!model.containsAttribute("resetPasswordForm")) {
+            model.addAttribute("resetPasswordForm", new ResetPasswordForm());
+        }
+        return "auth/reset-password";
+    }
+
+    @PostMapping("/auth/reset-password")
+    public String resetPassword(
+            @ModelAttribute("resetPasswordForm") ResetPasswordForm form,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            authService.resetPassword(
+                    form.getUsername(),
+                    form.getEmail(),
+                    form.getNewPassword(),
+                    form.getNewPasswordConfirm()
+            );
+            redirectAttributes.addFlashAttribute("message", "비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해 주세요.");
+            return "redirect:/auth/login";
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("resetPasswordError", e.getMessage());
+            redirectAttributes.addFlashAttribute("resetPasswordForm", form);
+            return "redirect:/auth/reset-password";
+        }
     }
 
     @PostMapping("/auth/login")

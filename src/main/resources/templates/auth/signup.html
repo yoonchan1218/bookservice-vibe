@@ -20,7 +20,18 @@
 
         <form method="post" action="/auth/signup" th:object="${signupForm}">
             <label>아이디
-                <input type="text" th:field="*{username}" maxlength="50" required>
+                <div class="auth-inline-row">
+                    <input type="text" th:field="*{username}" maxlength="20" required>
+                    <button type="button" id="checkUsernameButton" class="btn btn-ghost auth-check-btn">중복확인</button>
+                </div>
+                <small id="usernameAvailability" class="auth-inline-message" hidden></small>
+            </label>
+            <label>이메일
+                <div class="auth-inline-row">
+                    <input type="email" th:field="*{email}" maxlength="120" required>
+                    <button type="button" id="checkEmailButton" class="btn btn-ghost auth-check-btn">중복확인</button>
+                </div>
+                <small id="emailAvailability" class="auth-inline-message" hidden></small>
             </label>
             <label>닉네임
                 <input type="text" th:field="*{nickname}" maxlength="50" required>

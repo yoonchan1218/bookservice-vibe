@@ -11,4 +11,17 @@ public interface AuthService {
     Long signup(SignupForm form);
 
     Optional<SessionUser> login(LoginForm form);
+
+    boolean isUsernameAvailable(String username);
+
+    boolean isEmailAvailable(String email);
+
+    Optional<String> findUsernameByEmail(String email);
+
+    void resetPassword(
+            String username,
+            String email,
+            String newPassword,
+            String newPasswordConfirm
+    );
 }

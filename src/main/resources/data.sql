@@ -1,8 +1,9 @@
-INSERT INTO users(username, password_hash, nickname, role)
+INSERT INTO users(username, email, password_hash, nickname, role)
 VALUES
-  ('admin', 'pbkdf2$120000$iaApV7qCmOj5jaecR3XUGg==$RI87qneJHVDXnqzRXEepvFq9gyVyKZ1caOjy04ouH3E=', '운영자', 'ADMIN'),
-  ('editor', 'pbkdf2$120000$CCQxi2TFociHmO3Tk9KOIQ==$f4wAkGoKANFE2SnBuijcK3KXU2Q0qG4Mz3AJga9kcD4=', '에디터', 'EDITOR')
+  ('admin', 'admin@booklog.local', 'pbkdf2$120000$iaApV7qCmOj5jaecR3XUGg==$RI87qneJHVDXnqzRXEepvFq9gyVyKZ1caOjy04ouH3E=', '운영자', 'ADMIN'),
+  ('editor', 'editor@booklog.local', 'pbkdf2$120000$CCQxi2TFociHmO3Tk9KOIQ==$f4wAkGoKANFE2SnBuijcK3KXU2Q0qG4Mz3AJga9kcD4=', '에디터', 'EDITOR')
 ON DUPLICATE KEY UPDATE
+  email = VALUES(email),
   password_hash = VALUES(password_hash),
   nickname = VALUES(nickname),
   role = VALUES(role);
@@ -45,9 +46,17 @@ SELECT b.id, 1, c.id,
        NOW()
 FROM books b
 LEFT JOIN categories c ON c.slug = 'tech'
-WHERE NOT EXISTS (
-  SELECT 1 FROM posts p WHERE p.slug = CONCAT('review-', b.id)
-);
+ON DUPLICATE KEY UPDATE
+  book_id = VALUES(book_id),
+  author_id = VALUES(author_id),
+  category_id = VALUES(category_id),
+  title = VALUES(title),
+  summary = VALUES(summary),
+  content = VALUES(content),
+  post_type = VALUES(post_type),
+  status = VALUES(status),
+  rating = VALUES(rating),
+  published_at = VALUES(published_at);
 
 INSERT INTO tags(name, slug)
 VALUES

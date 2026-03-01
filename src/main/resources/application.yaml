@@ -1,3 +1,37 @@
+server:
+  port: 28080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
+
 spring:
   application:
     name: bookservice
+  datasource:
+    url: jdbc:mysql://localhost:3306/book_blog?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: book_app
+    password: book_app_10000!
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  thymeleaf:
+    cache: false
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+
+mybatis:
+  mapper-locations: classpath:/mapper/**/*.xml
+  type-aliases-package: com.example.bookblog.domain
+  type-handlers-package: com.example.bookblog.common.handler
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+    default-statement-timeout: 30
+
+logging:
+  level:
+    com.example.bookblog: debug

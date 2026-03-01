@@ -2,6 +2,22 @@
 
 - 매 단계마다 `summary.md`를 정리하고 최신 진행 상태로 갱신한다.
 
+## 0-1) 고정 설정(인코딩/DB/마크업)
+
+- `application.yaml` / `application.yml` 공통 적용
+  - `server.servlet.encoding`
+    - `charset: UTF-8`
+    - `force: true`
+    - `enabled: true`
+  - `spring.datasource.url`
+    - `jdbc:mysql://localhost:3306/book_blog?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8`
+  - `spring.datasource.username`
+    - `book_app`
+- XML 선언 통일
+  - 모든 XML 파일 상단: `<?xml version="1.0" encoding="UTF-8"?>`
+- HTML 인코딩 메타 필수
+  - 모든 HTML 파일에 `<meta charset="UTF-8">` 포함
+
 # BookLog 개발 계획 요약 (독서 기록 + 백엔드 포트폴리오)
 
 ## 1) 프로젝트 목표
@@ -521,6 +537,51 @@
 
 - 단계 종료 커밋(예정)
   - `feat(plan): add next-phase roadmap for auth recovery and reading insight blocks`
+
+## 2-19) 이번 턴 반영(인증 복구 기능 + 인코딩/마크업 표준화)
+
+- 홈 한글 깨짐 수정
+  - `spring.sql.init.encoding: UTF-8` 적용 상태에서 데이터 재시드
+  - `books/posts` 한글 텍스트가 UTF-8로 정상 저장되도록 정리
+  - 검증: 홈 API 첫 제목 `클린 코드 리뷰` 일치 확인
+
+- 회원가입 유효성 + 중복검사 확장
+  - 회원가입 필드에 `email` 추가
+  - 서버 검증 강화:
+    - 아이디 형식(영문/숫자/밑줄 4~20자)
+    - 이메일 형식 검증
+    - 비밀번호 길이/확인 검증
+    - 아이디/이메일/닉네임 중복 검증
+  - API 추가:
+    - `GET /api/auth/check-username`
+    - `GET /api/auth/check-email`
+  - 프론트 추가:
+    - 아이디/이메일 중복확인 버튼 + 결과 메시지
+
+- 아이디/비밀번호 찾기 구현
+  - 페이지/라우트 추가:
+    - `GET/POST /auth/find-id` (이메일 기반 아이디 찾기)
+    - `GET/POST /auth/reset-password` (아이디+이메일 확인 후 재설정)
+  - 로그인 페이지에 `아이디 찾기 / 비밀번호 재설정` 링크 추가
+
+- 설정 파일 정렬(`application.yaml`, `application.yml`)
+  - `server.servlet.encoding` UTF-8 강제 설정 추가
+  - datasource URL 정렬:
+    - `jdbc:mysql://localhost:3306/book_blog?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8`
+  - datasource user:
+    - `book_app`
+
+- 마크업/매퍼 표준화
+  - 모든 HTML 파일에 `<meta charset="UTF-8">` 보장
+  - 모든 XML 파일 상단 선언 통일:
+    - `<?xml version="1.0" encoding="UTF-8"?>`
+
+- 다음 작업
+  - 인증 기능 E2E(가입→중복검사→아이디찾기→비밀번호재설정) 시나리오 테스트 보강
+  - 2-18 백로그 1차(`책 상세 한 줄 요약 + 핵심 메시지 TOP3`) 구현 착수
+
+- 단계 종료 커밋
+  - `feat(auth): add signup duplicate checks and account recovery with utf8 normalization`
 
 ## 3) 페이지 구성 목표
 
