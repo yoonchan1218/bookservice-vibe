@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>독서 통계 | BookLog</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/stats.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main class="container stats-page" id="statsPage" th:attr="data-year=${year},data-month=${month}">
+    <section class="stats-hero">
+        <p class="stats-eyebrow">READING ANALYTICS</p>
+        <h1>독서 통계</h1>
+        <p>연도별 독서량과 카테고리 비율, 스트릭과 월간 독서 활동을 한눈에 확인합니다.</p>
+    </section>
+
+    <nav class="year-flow-card" id="yearFlowNav" aria-label="연도 이동">
+        <button class="btn" type="button" data-year-shift="-1">이전 연도</button>
+        <strong id="yearFlowLabel">-</strong>
+        <button class="btn" type="button" data-year-shift="1">다음 연도</button>
+        <button class="btn" type="button" id="currentYearButton">올해</button>
+    </nav>
+
+    <form class="stats-filter" id="statsFilterForm">
+        <label class="sr-only" for="statsYearInput">연도</label>
+        <input id="statsYearInput" type="number" name="year" min="2000" max="2100" step="1" placeholder="연도 (YYYY)">
+        <label class="sr-only" for="statsMonthInput">월</label>
+        <select id="statsMonthInput" name="month" aria-label="월 선택">
+            <option value="1">1월</option>
+            <option value="2">2월</option>
+            <option value="3">3월</option>
+            <option value="4">4월</option>
+            <option value="5">5월</option>
+            <option value="6">6월</option>
+            <option value="7">7월</option>
+            <option value="8">8월</option>
+            <option value="9">9월</option>
+            <option value="10">10월</option>
+            <option value="11">11월</option>
+            <option value="12">12월</option>
+        </select>
+        <button class="btn btn-primary" type="submit">적용</button>
+        <button class="btn" type="button" id="currentMonthButton">이번 달</button>
+    </form>
+
+    <p class="stats-state" id="statsState" role="status" aria-live="polite" aria-atomic="true">통계 데이터를 불러오는 중입니다...</p>
+    <section class="stats-error-panel" id="statsErrorPanel" role="alert" aria-live="assertive" hidden>
+        <p id="statsErrorMessage">통계 로딩 중 문제가 발생했습니다.</p>
+        <button class="btn btn-primary" type="button" id="statsRetryButton">다시 시도</button>
+    </section>
+
+    <section class="stats-card-grid" aria-labelledby="statsKpiHeading">
+        <h2 id="statsKpiHeading" class="sr-only">핵심 통계 지표</h2>
+        <article class="stat-card">
+            <p class="stat-label">완독 권수</p>
+            <strong class="stat-value" id="totalCompletedBooks">-</strong>
+        </article>
+        <article class="stat-card">
+            <p class="stat-label">연간 목표</p>
+            <strong class="stat-value" id="challengeTargetBooks">-</strong>
+            <div class="progress-track">
+                <div class="progress-fill" id="challengeProgressBar" role="progressbar" aria-label="연간 목표 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+            </div>
+            <p class="progress-text" id="challengeProgressText">-</p>
+            <p class="achievement-badge" id="challengeAchievementBadge" hidden>목표 초과 달성</p>
+        </article>
+        <article class="stat-card">
+            <p class="stat-label">연속 독서</p>
+            <strong class="stat-value"><span id="currentStreakDays">-</span><span class="value-unit">일</span></strong>
+            <p class="stat-sub">최장 <span id="bestStreakDays">-</span>일</p>
+        </article>
+        <article class="stat-card">
+            <p class="stat-label">활동일</p>
+            <strong class="stat-value"><span id="activeReadingDays">-</span><span class="value-unit">일</span></strong>
+            <p class="stat-sub">선택 연도 기준</p>
+        </article>
+    </section>
+
+    <section class="stats-chart-grid" aria-label="통계 차트">
+        <article class="chart-card" aria-labelledby="monthlyChartHeading">
+            <h2 id="monthlyChartHeading">월별 완독 현황</h2>
+            <p class="chart-compare-hint" id="monthlyCompareHint">전년 대비 증감을 계산하는 중입니다...</p>
+            <p class="sr-only" id="monthlyChartA11y">월별 완독 차트 정보를 불러오는 중입니다.</p>
+            <div class="chart-scroll">
+                <div class="monthly-chart" id="monthlyChart"></div>
+            </div>
+        </article>
+        <article class="chart-card" aria-labelledby="categoryChartHeading">
+            <h2 id="categoryChartHeading">카테고리 비율</h2>
+            <p class="chart-compare-hint" id="categoryCompareHint">전년 대비 증감을 계산하는 중입니다...</p>
+            <p class="sr-only" id="categoryChartA11y">카테고리 비율 차트 정보를 불러오는 중입니다.</p>
+            <div class="category-list" id="categoryChart"></div>
+        </article>
+    </section>
+
+    <section class="calendar-card" aria-labelledby="calendarSectionHeading">
+        <div class="calendar-header">
+            <h2 id="calendarSectionHeading">월간 독서 활동</h2>
+            <div class="calendar-month-nav" id="calendarMonthNav">
+                <button class="btn" type="button" data-shift="-1">이전 달</button>
+                <strong id="calendarMonthLabel">-</strong>
+                <button class="btn" type="button" data-shift="1">다음 달</button>
+            </div>
+        </div>
+        <div class="calendar-scroll">
+            <div class="calendar-week-labels" aria-hidden="true">
+                <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="월간 독서 활동 달력"></div>
+        </div>
+        <p class="calendar-summary" id="calendarSummary" role="status" aria-live="polite">월간 활동 요약을 불러오는 중입니다...</p>
+        <section class="calendar-detail-panel" id="calendarDetailPanel" aria-live="polite" aria-atomic="true">
+            <h3 id="calendarDetailTitle">일자별 상세</h3>
+            <p class="calendar-detail-hint" id="calendarDetailHint">날짜를 선택하면 상세 지표를 보여줍니다.</p>
+            <div class="calendar-detail-metrics">
+                <div>
+                    <span>세션</span>
+                    <strong id="calendarDetailSessions">-</strong>
+                </div>
+                <div>
+                    <span>페이지</span>
+                    <strong id="calendarDetailPages">-</strong>
+                </div>
+                <div>
+                    <span>시간(분)</span>
+                    <strong id="calendarDetailMinutes">-</strong>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <section class="stats-empty-guide" id="statsEmptyGuide" hidden>
+        <h2>아직 통계 데이터가 충분하지 않습니다</h2>
+        <p>기록이 쌓이면 챌린지 진행률, 카테고리 비율, 월간 활동 달력이 자동으로 채워집니다.</p>
+        <ul class="empty-guide-list">
+            <li>서재에서 도서 상태를 `읽는 중` 또는 `완독`으로 업데이트해 주세요.</li>
+            <li>독서 세션을 꾸준히 남기면 스트릭/달력 지표가 선명해집니다.</li>
+            <li>한 달 목표 권수를 먼저 정하고 작은 단위로 기록해 보세요.</li>
+        </ul>
+        <div class="empty-guide-actions">
+            <a class="btn btn-primary" href="/books">서재로 이동</a>
+            <a class="btn" href="/posts">리뷰 보기</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<script type="module" src="/js/stats/stats.js"></script>
+</body>
+</html>

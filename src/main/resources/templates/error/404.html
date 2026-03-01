@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>페이지를 찾을 수 없음 | BookLog</title>
+    <link rel="stylesheet" href="/css/common.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main class="container" style="padding: 72px 0;">
+    <section style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:28px;max-width:640px;margin:0 auto;">
+        <h1 style="margin-bottom:10px;">요청한 페이지를 찾을 수 없습니다</h1>
+        <p style="color:var(--muted);margin-bottom:18px;">URL이 변경되었거나 존재하지 않는 페이지입니다.</p>
+        <p th:if="${deniedPath != null and deniedPath != ''}" style="font-size:14px;color:var(--muted);margin-bottom:18px;">
+            요청 경로: <code th:text="${deniedPath}">/posts/unknown</code>
+        </p>
+        <a class="btn btn-primary" href="/">홈으로 이동</a>
+    </section>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+</body>
+</html>

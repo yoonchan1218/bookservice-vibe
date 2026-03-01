@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookblog.domain.auth.mapper.AuthMapper">
+
+    <resultMap id="userResultMap" type="com.example.bookblog.domain.auth.vo.UserVO">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="passwordHash" column="password_hash"/>
+        <result property="nickname" column="nickname"/>
+        <result property="role" column="role" typeHandler="com.example.bookblog.common.handler.UserRoleTypeHandler"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into users (
+            username, password_hash, nickname, role
+        ) values (
+            #{username}, #{passwordHash}, #{nickname},
+            #{role, typeHandler=com.example.bookblog.common.handler.UserRoleTypeHandler}
+        )
+    </insert>
+
+    <select id="findByUsername" resultMap="userResultMap">
+        select
+            id, username, password_hash, nickname, role, created_at, updated_at
+        from users
+        where username = #{username}
+        limit 1
+    </select>
+
+    <select id="existsByUsername" resultType="boolean">
+        select exists(
+            select 1
+            from users
+            where username = #{username}
+        )
+    </select>
+
+    <select id="existsByNickname" resultType="boolean">
+        select exists(
+            select 1
+            from users
+            where nickname = #{nickname}
+        )
+    </select>
+
+</mapper>

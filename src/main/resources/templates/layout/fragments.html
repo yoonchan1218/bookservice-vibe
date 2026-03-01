@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="site-header">
+    <div class="container header-inner">
+        <a class="logo" href="/">BookLog</a>
+        <nav class="nav">
+            <a href="/">홈</a>
+            <a href="/books">내 서재</a>
+            <a href="/posts">리뷰</a>
+            <a href="/stats">통계</a>
+            <th:block th:if="${currentUser == null}">
+                <a href="/auth/login">로그인</a>
+                <a href="/auth/signup">회원가입</a>
+            </th:block>
+            <th:block th:if="${currentUser != null}">
+                <a th:if="${currentUser.role != null and currentUser.role.name() == 'ADMIN'}" href="/admin/books/new">도서 등록</a>
+                <a th:if="${currentUser.role != null and (currentUser.role.name() == 'ADMIN' or currentUser.role.name() == 'EDITOR')}" href="/admin/posts/new">리뷰 작성</a>
+                <span class="nav-role" th:text="${currentUser.role != null ? currentUser.role.name() : 'EDITOR'}">ROLE</span>
+                <span class="nav-user" th:text="|${currentUser.nickname}님|">사용자</span>
+                <form class="logout-form" method="post" action="/auth/logout">
+                    <button class="btn btn-ghost" type="submit">로그아웃</button>
+                </form>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-inner">
+        <p>책 소개 블로그 · Spring Boot + MyBatis + MySQL</p>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookblog.domain.posts.mapper.PostMapper">
+
+    <resultMap id="postResultMap" type="com.example.bookblog.domain.posts.vo.PostVO">
+        <id property="id" column="id"/>
+        <result property="bookId" column="book_id"/>
+        <result property="authorId" column="author_id"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="title" column="title"/>
+        <result property="slug" column="slug"/>
+        <result property="summary" column="summary"/>
+        <result property="content" column="content"/>
+        <result property="postType" column="post_type" typeHandler="com.example.bookblog.common.handler.PostTypeTypeHandler"/>
+        <result property="status" column="status" typeHandler="com.example.bookblog.common.handler.PostStatusTypeHandler"/>
+        <result property="rating" column="rating"/>
+        <result property="relevanceScore" column="relevance_score"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="publishedAt" column="published_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="bookTitle" column="book_title"/>
+        <result property="bookAuthor" column="book_author"/>
+        <result property="bookCoverImageUrl" column="book_cover_image_url"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into posts (
+            book_id, author_id, category_id, title, slug, summary,
+            content, post_type, status, rating, published_at
+        ) values (
+            #{bookId}, #{authorId}, #{categoryId}, #{title}, #{slug}, #{summary},
+            #{content},
+            #{postType, typeHandler=com.example.bookblog.common.handler.PostTypeTypeHandler},
+            #{status, typeHandler=com.example.bookblog.common.handler.PostStatusTypeHandler},
+            #{rating}, #{publishedAt}
+        )
+    </insert>
+
+    <select id="findPublishedPosts" resultMap="postResultMap">
+        select
+            p.id, p.book_id, p.author_id, p.category_id,
+            p.title, p.slug, p.summary, p.content,
+            p.post_type, p.status, p.rating,
+            <choose>
+                <when test="keyword != null and keyword != ''">
+                    (
+                        (case when p.title like concat('%', #{keyword}, '%') then 120 else 0 end) +
+                        (case when p.summary like concat('%', #{keyword}, '%') then 70 else 0 end) +
+                        (case when p.content like concat('%', #{keyword}, '%') then 30 else 0 end) +
+                        (case when b.title like concat('%', #{keyword}, '%') then 50 else 0 end) +
+                        (case when b.author like concat('%', #{keyword}, '%') then 35 else 0 end)
+                    )
+                </when>
+                <otherwise>
+                    0
+                </otherwise>
+            </choose> as relevance_score,
+            p.view_count,
+            p.published_at, p.created_at, p.updated_at,
+            b.title as book_title,
+            b.author as book_author,
+            b.cover_image_url as book_cover_image_url
+        from posts p
+        join books b on b.id = p.book_id
+        where p.status = 'PUBLISHED'
+        <if test="type != null and type != '' and type != 'all'">
+            and p.post_type = #{type}
+        </if>
+        <if test="tagCount > 0">
+            and p.id in (
+                select pt.post_id
+                from post_tags pt
+                join tags t on t.id = pt.tag_id
+                where t.slug in
+                <foreach collection="tags" item="tagSlug" open="(" separator="," close=")">
+                    #{tagSlug}
+                </foreach>
+                group by pt.post_id
+                having count(distinct t.slug) = #{tagCount}
+            )
+        </if>
+        <if test="year != null and year != '' and year != 'all'">
+            and year(p.published_at) = cast(#{year} as unsigned)
+        </if>
+        <if test="keyword != null and keyword != ''">
+            and (
+                p.title like concat('%', #{keyword}, '%')
+                or p.summary like concat('%', #{keyword}, '%')
+                or p.content like concat('%', #{keyword}, '%')
+                or b.title like concat('%', #{keyword}, '%')
+                or b.author like concat('%', #{keyword}, '%')
+            )
+        </if>
+        order by
+        <choose>
+            <when test="sort == 'popular'">
+                p.view_count desc, p.published_at desc
+            </when>
+            <when test="sort == 'rating'">
+                p.rating desc, p.published_at desc
+            </when>
+            <when test="sort == 'relevance'">
+                relevance_score desc, p.published_at desc
+            </when>
+            <otherwise>
+                p.published_at desc
+            </otherwise>
+        </choose>
+        limit #{limit} offset #{offset}
+    </select>
+
+    <select id="countPublishedPosts" resultType="long">
+        select count(*)
+        from posts p
+        join books b on b.id = p.book_id
+        where p.status = 'PUBLISHED'
+        <if test="type != null and type != '' and type != 'all'">
+            and p.post_type = #{type}
+        </if>
+        <if test="tagCount > 0">
+            and p.id in (
+                select pt.post_id
+                from post_tags pt
+                join tags t on t.id = pt.tag_id
+                where t.slug in
+                <foreach collection="tags" item="tagSlug" open="(" separator="," close=")">
+                    #{tagSlug}
+                </foreach>
+                group by pt.post_id
+                having count(distinct t.slug) = #{tagCount}
+            )
+        </if>
+        <if test="year != null and year != '' and year != 'all'">
+            and year(p.published_at) = cast(#{year} as unsigned)
+        </if>
+        <if test="keyword != null and keyword != ''">
+            and (
+                p.title like concat('%', #{keyword}, '%')
+                or p.summary like concat('%', #{keyword}, '%')
+                or p.content like concat('%', #{keyword}, '%')
+                or b.title like concat('%', #{keyword}, '%')
+                or b.author like concat('%', #{keyword}, '%')
+            )
+        </if>
+    </select>
+
+    <select id="findPublishedPostBySlug" resultMap="postResultMap">
+        select
+            p.id, p.book_id, p.author_id, p.category_id,
+            p.title, p.slug, p.summary, p.content,
+            p.post_type, p.status, p.rating, p.view_count,
+            p.published_at, p.created_at, p.updated_at,
+            b.title as book_title,
+            b.author as book_author,
+            b.cover_image_url as book_cover_image_url
+        from posts p
+        join books b on b.id = p.book_id
+        where p.slug = #{slug}
+          and p.status = 'PUBLISHED'
+        limit 1
+    </select>
+
+    <update id="incrementViewCount">
+        update posts
+        set view_count = view_count + 1
+        where id = #{id}
+    </update>
+
+    <select id="findLatestPublishedPosts" resultMap="postResultMap">
+        select
+            p.id, p.book_id, p.author_id, p.category_id,
+            p.title, p.slug, p.summary, p.content,
+            p.post_type, p.status, p.rating, p.view_count,
+            p.published_at, p.created_at, p.updated_at,
+            b.title as book_title,
+            b.author as book_author,
+            b.cover_image_url as book_cover_image_url
+        from posts p
+        join books b on b.id = p.book_id
+        where p.status = 'PUBLISHED'
+        order by p.published_at desc
+        limit #{limit}
+    </select>
+
+    <select id="findPopularPublishedPosts" resultMap="postResultMap">
+        select
+            p.id, p.book_id, p.author_id, p.category_id,
+            p.title, p.slug, p.summary, p.content,
+            p.post_type, p.status, p.rating, p.view_count,
+            p.published_at, p.created_at, p.updated_at,
+            b.title as book_title,
+            b.author as book_author,
+            b.cover_image_url as book_cover_image_url
+        from posts p
+        join books b on b.id = p.book_id
+        where p.status = 'PUBLISHED'
+        order by p.view_count desc, p.published_at desc
+        limit #{limit}
+    </select>
+
+    <select id="findByBookId" resultMap="postResultMap">
+        select
+            p.id, p.book_id, p.author_id, p.category_id,
+            p.title, p.slug, p.summary, p.content,
+            p.post_type, p.status, p.rating, p.view_count,
+            p.published_at, p.created_at, p.updated_at,
+            b.title as book_title,
+            b.author as book_author,
+            b.cover_image_url as book_cover_image_url
+        from posts p
+        join books b on b.id = p.book_id
+        where p.book_id = #{bookId}
+          and p.status = 'PUBLISHED'
+          <if test="excludePostId != null">
+              and p.id != #{excludePostId}
+          </if>
+        order by p.published_at desc
+        limit #{limit}
+    </select>
+
+</mapper>

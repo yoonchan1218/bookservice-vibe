@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>리뷰 작성 | BookLog</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main class="container">
+    <h1>리뷰 작성</h1>
+    <form class="admin-form" method="post" action="/admin/posts" th:object="${postForm}">
+        <label>도서 선택
+            <select th:field="*{bookId}" required>
+                <option value="">선택</option>
+                <option th:each="book : ${books}" th:value="${book.id}" th:text="${book.title + ' - ' + book.author}">도서</option>
+            </select>
+        </label>
+        <label>제목 <input type="text" th:field="*{title}" required></label>
+        <label>슬러그(선택) <input type="text" th:field="*{slug}"></label>
+        <label>요약 <textarea th:field="*{summary}" required></textarea></label>
+        <label>평점(0~5) <input type="number" step="0.1" min="0" max="5" th:field="*{rating}"></label>
+        <label>글 타입
+            <select th:field="*{postType}">
+                <option value="REVIEW">서평</option>
+                <option value="READING_NOTE">독서노트</option>
+                <option value="STUDY_NOTE">공부정리</option>
+                <option value="PROJECT_REVIEW">프로젝트회고</option>
+            </select>
+        </label>
+        <label>상태
+            <select th:field="*{status}">
+                <option value="DRAFT">DRAFT</option>
+                <option value="PUBLISHED">PUBLISHED</option>
+            </select>
+        </label>
+        <label>태그(쉼표 구분) <input type="text" th:field="*{tags}" placeholder="예: 스프링부트, 독서노트, 설계"></label>
+        <label>본문 <textarea th:field="*{content}" rows="14" required></textarea></label>
+        <button class="btn btn-primary" type="submit">저장</button>
+    </form>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+</body>
+</html>

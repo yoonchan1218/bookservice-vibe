@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookblog.domain.books.mapper.BookMapper">
+
+    <resultMap id="bookResultMap" type="com.example.bookblog.domain.books.vo.BookVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="subtitle" column="subtitle"/>
+        <result property="author" column="author"/>
+        <result property="publisher" column="publisher"/>
+        <result property="isbn13" column="isbn13"/>
+        <result property="publishedDate" column="published_date"/>
+        <result property="description" column="description"/>
+        <result property="coverImageUrl" column="cover_image_url"/>
+        <result property="pageCount" column="page_count"/>
+        <result property="difficultyLevel" column="difficulty_level"/>
+        <result property="category" column="category" typeHandler="com.example.bookblog.common.handler.BookCategoryTypeHandler"/>
+        <result property="readingStatus" column="reading_status" typeHandler="com.example.bookblog.common.handler.BookReadingStatusTypeHandler"/>
+        <result property="rating" column="rating"/>
+        <result property="relevanceScore" column="relevance_score"/>
+        <result property="readStartDate" column="read_start_date"/>
+        <result property="readEndDate" column="read_end_date"/>
+        <result property="lastReadAt" column="last_read_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into books (
+            title, subtitle, author, publisher, isbn13,
+            published_date, description, cover_image_url, page_count, difficulty_level,
+            category, reading_status, rating, read_start_date, read_end_date, last_read_at
+        ) values (
+            #{title}, #{subtitle}, #{author}, #{publisher}, #{isbn13},
+            #{publishedDate}, #{description}, #{coverImageUrl}, #{pageCount}, #{difficultyLevel},
+            #{category, typeHandler=com.example.bookblog.common.handler.BookCategoryTypeHandler},
+            #{readingStatus, typeHandler=com.example.bookblog.common.handler.BookReadingStatusTypeHandler},
+            #{rating}, #{readStartDate}, #{readEndDate}, #{lastReadAt}
+        )
+    </insert>
+
+    <select id="findById" resultMap="bookResultMap">
+        select
+            id, title, subtitle, author, publisher, isbn13,
+            published_date, description, cover_image_url, page_count, difficulty_level,
+            category, reading_status, rating, read_start_date, read_end_date, last_read_at,
+            created_at, updated_at
+        from books
+        where id = #{id}
+    </select>
+
+    <select id="findRecent" resultMap="bookResultMap">
+        select
+            id, title, subtitle, author, publisher, isbn13,
+            published_date, description, cover_image_url, page_count, difficulty_level,
+            category, reading_status, rating, read_start_date, read_end_date, last_read_at,
+            created_at, updated_at
+        from books
+        order by COALESCE(last_read_at, updated_at, created_at) desc, id desc
+        limit #{limit}
+    </select>
+
+    <select id="findBooks" resultMap="bookResultMap">
+        select
+            id, title, subtitle, author, publisher, isbn13,
+            published_date, description, cover_image_url, page_count, difficulty_level,
+            category, reading_status, rating, read_start_date, read_end_date, last_read_at,
+            <choose>
+                <when test="keyword != null and keyword != ''">
+                    (
+                        (case when b.title like concat('%', #{keyword}, '%') then 120 else 0 end) +
+                        (case when b.author like concat('%', #{keyword}, '%') then 90 else 0 end) +
+                        (case when b.publisher like concat('%', #{keyword}, '%') then 50 else 0 end) +
+                        (case when b.description like concat('%', #{keyword}, '%') then 25 else 0 end)
+                    )
+                </when>
+                <otherwise>
+                    0
+                </otherwise>
+            </choose> as relevance_score,
+            created_at, updated_at
+        from books b
+        where 1 = 1
+        <if test="keyword != null and keyword != ''">
+            and (
+                b.title like concat('%', #{keyword}, '%')
+                or b.author like concat('%', #{keyword}, '%')
+                or b.publisher like concat('%', #{keyword}, '%')
+                or b.description like concat('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="category != null and category != '' and category != 'all'">
+            and b.category = #{category}
+        </if>
+        <if test="status != null and status != '' and status != 'all'">
+            and b.reading_status = #{status}
+        </if>
+        <if test="year != null and year != '' and year != 'all'">
+            and year(b.published_date) = cast(#{year} as unsigned)
+        </if>
+        <if test="tagCount > 0">
+            and b.id in (
+                select bt.book_id
+                from book_tags bt
+                join tags t on t.id = bt.tag_id
+                where t.slug in
+                <foreach collection="tags" item="tagSlug" open="(" separator="," close=")">
+                    #{tagSlug}
+                </foreach>
+                group by bt.book_id
+                having count(distinct t.slug) = #{tagCount}
+            )
+        </if>
+        order by
+        <choose>
+            <when test="sort == 'rating'">
+                b.rating desc, COALESCE(b.last_read_at, b.updated_at, b.created_at) desc, b.id desc
+            </when>
+            <when test="sort == 'pages'">
+                b.page_count desc, COALESCE(b.last_read_at, b.updated_at, b.created_at) desc, b.id desc
+            </when>
+            <when test="sort == 'relevance'">
+                relevance_score desc, COALESCE(b.last_read_at, b.updated_at, b.created_at) desc, b.id desc
+            </when>
+            <otherwise>
+                COALESCE(b.last_read_at, b.updated_at, b.created_at) desc, b.id desc
+            </otherwise>
+        </choose>
+        limit #{limit}
+        offset #{offset}
+    </select>
+
+    <select id="countBooks" resultType="long">
+        select count(*)
+        from books b
+        where 1 = 1
+        <if test="keyword != null and keyword != ''">
+            and (
+                b.title like concat('%', #{keyword}, '%')
+                or b.author like concat('%', #{keyword}, '%')
+                or b.publisher like concat('%', #{keyword}, '%')
+                or b.description like concat('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="category != null and category != '' and category != 'all'">
+            and b.category = #{category}
+        </if>
+        <if test="status != null and status != '' and status != 'all'">
+            and b.reading_status = #{status}
+        </if>
+        <if test="year != null and year != '' and year != 'all'">
+            and year(b.published_date) = cast(#{year} as unsigned)
+        </if>
+        <if test="tagCount > 0">
+            and b.id in (
+                select bt.book_id
+                from book_tags bt
+                join tags t on t.id = bt.tag_id
+                where t.slug in
+                <foreach collection="tags" item="tagSlug" open="(" separator="," close=")">
+                    #{tagSlug}
+                </foreach>
+                group by bt.book_id
+                having count(distinct t.slug) = #{tagCount}
+            )
+        </if>
+    </select>
+
+</mapper>

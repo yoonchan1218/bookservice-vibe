@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookblog.domain.books.mapper.BookJournalMapper">
+
+    <resultMap id="bookJournalResultMap" type="com.example.bookblog.domain.books.vo.BookJournalVO">
+        <id property="bookId" column="book_id"/>
+        <result property="selectionReason" column="selection_reason"/>
+        <result property="keyPoints" column="key_points"/>
+        <result property="impressivePart" column="impressive_part"/>
+        <result property="practicalApplied" column="practical_applied"/>
+        <result property="recommendedFor" column="recommended_for"/>
+        <result property="drawbacks" column="drawbacks"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findByBookId" resultMap="bookJournalResultMap">
+        select
+            book_id, selection_reason, key_points, impressive_part,
+            practical_applied, recommended_for, drawbacks,
+            created_at, updated_at
+        from book_journals
+        where book_id = #{bookId}
+        limit 1
+    </select>
+
+    <insert id="insert">
+        insert into book_journals (
+            book_id, selection_reason, key_points, impressive_part,
+            practical_applied, recommended_for, drawbacks
+        ) values (
+            #{bookId}, #{selectionReason}, #{keyPoints}, #{impressivePart},
+            #{practicalApplied}, #{recommendedFor}, #{drawbacks}
+        )
+    </insert>
+
+    <update id="update">
+        update book_journals
+        set selection_reason = #{selectionReason},
+            key_points = #{keyPoints},
+            impressive_part = #{impressivePart},
+            practical_applied = #{practicalApplied},
+            recommended_for = #{recommendedFor},
+            drawbacks = #{drawbacks}
+        where book_id = #{bookId}
+    </update>
+
+</mapper>

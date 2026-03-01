@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 서재 | BookLog</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/books.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main
+        class="container library-page"
+        id="booksListPage"
+        th:attr="data-keyword=${keyword},data-category=${category},data-status=${status},data-tag=${tag},data-year=${year},data-sort=${sort},data-page=${page}"
+>
+    <section class="library-hero">
+        <p class="library-eyebrow">MY LIBRARY</p>
+        <h1>내 서재</h1>
+        <p>독서 상태와 카테고리로 정리된 개인 북카이브입니다.</p>
+    </section>
+
+    <form class="library-filter" id="libraryFilterForm">
+        <input type="text" name="keyword" placeholder="제목/저자/출판사 검색">
+        <input type="text" name="tag" id="libraryTagInput" list="libraryTagSuggestionList" placeholder="태그 검색 (쉼표로 다중 입력)">
+        <input type="number" name="year" min="1000" max="9999" step="1" placeholder="출간 연도 (YYYY)">
+        <select name="category">
+            <option value="all">카테고리 전체</option>
+            <option value="DEVELOPMENT">개발</option>
+            <option value="CS">CS</option>
+            <option value="BIOTECH">생명공학</option>
+            <option value="ESSAY">일반·에세이</option>
+            <option value="OTHER">기타</option>
+        </select>
+        <select name="status">
+            <option value="all">독서 상태 전체</option>
+            <option value="WANT_TO_READ">읽고 싶은 책</option>
+            <option value="READING">읽는 중</option>
+            <option value="COMPLETED">완독</option>
+            <option value="PAUSED">보류</option>
+        </select>
+        <select name="sort">
+            <option value="relevance">검색 정확도순</option>
+            <option value="recent">최근 읽은 순</option>
+            <option value="rating">별점 순</option>
+            <option value="pages">페이지 수 순</option>
+        </select>
+        <button class="btn btn-primary" type="submit">적용</button>
+        <button class="btn" type="button" id="resetFiltersButton">필터 초기화</button>
+    </form>
+    <datalist id="libraryTagSuggestionList"></datalist>
+    <div class="tag-filter-meta">
+        <p class="tag-filter-help">추천 태그를 눌러 빠르게 필터링하고, 여러 태그를 쉼표로 입력하면 모두 포함된 결과만 보여줍니다.</p>
+        <div class="tag-recommendations" id="libraryTagRecommendations"></div>
+    </div>
+
+    <p class="library-state" id="libraryState">서재 데이터를 불러오는 중입니다...</p>
+    <section class="book-grid" id="bookGrid"></section>
+    <nav class="pagination" id="libraryPagination"></nav>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<script type="module" src="/js/books/list.js"></script>
+</body>
+</html>

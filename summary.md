@@ -369,6 +369,20 @@
 - 단계 종료 커밋
   - `chore(git): ignore yaml and yml files`
 
+## 2-14) 이번 턴 반영(리포지토리 운영: 초기 코드베이스 커밋)
+
+- 커밋 준비 정리
+  - `.gitignore`에 `/.gradle-user-home/` 추가
+  - 로컬 Gradle 캐시 디렉터리가 버전 관리에 포함되지 않도록 정리
+- 커밋 범위
+  - `src/`, `docs/`, `gradle wrapper`, `build.gradle`, `settings.gradle`, `README` 등
+  - 현재까지 반영된 stats 접근성/모바일 개선 포함 전체 코드베이스
+- 다음 작업
+  - `5단계` 선행 준비: Quotes/Vocabulary 공통 DTO/테이블 초안 설계
+  - `5단계` 선행 준비: 감정/무드 태그 분류 체계(ENUM/테이블) 초안 설계
+- 단계 종료 커밋
+  - `feat(project): bootstrap booklog baseline codebase`
+
 ## 3) 페이지 구성 목표
 
 ### 3-1. Home (`/`)

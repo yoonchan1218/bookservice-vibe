@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 | BookLog</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main class="container auth-page">
+    <section class="auth-card">
+        <h1>로그인</h1>
+        <p class="auth-subtitle">BookLog 서비스를 이용하려면 로그인해 주세요.</p>
+
+        <p class="auth-message" th:if="${message}" th:text="${message}">안내 메시지</p>
+        <p class="auth-error" th:if="${loginError}" th:text="${loginError}">오류 메시지</p>
+        <p id="authClientError" class="auth-error" hidden></p>
+
+        <form method="post" action="/auth/login" th:object="${loginForm}">
+            <input type="hidden" th:field="*{redirectTo}">
+            <label>아이디
+                <input type="text" th:field="*{username}" required>
+            </label>
+            <label>비밀번호
+                <input type="password" th:field="*{password}" required>
+            </label>
+            <button type="submit" class="btn btn-primary auth-submit">로그인</button>
+        </form>
+
+        <p class="auth-help">
+            아직 회원이 아니신가요?
+            <a href="/auth/signup">회원가입</a>
+        </p>
+    </section>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<script type="module" src="/js/auth/auth.js"></script>
+</body>
+</html>

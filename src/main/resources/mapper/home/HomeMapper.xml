@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookblog.domain.home.mapper.HomeMapper">
+
+    <resultMap id="homePostResultMap" type="com.example.bookblog.domain.home.vo.HomePostVO">
+        <id property="id" column="id"/>
+        <result property="slug" column="slug"/>
+        <result property="title" column="title"/>
+        <result property="summary" column="summary"/>
+        <result property="bookTitle" column="book_title"/>
+        <result property="bookAuthor" column="book_author"/>
+        <result property="bookCoverImageUrl" column="book_cover_image_url"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="rating" column="rating"/>
+        <result property="publishedAt" column="published_at"/>
+    </resultMap>
+
+    <sql id="publishedPostColumns">
+        p.id, p.slug, p.title, p.summary, p.view_count, p.rating, p.published_at,
+        b.title as book_title, b.author as book_author, b.cover_image_url as book_cover_image_url
+    </sql>
+
+    <sql id="keywordFilter">
+        <if test="keyword != null and keyword != ''">
+            and (
+                p.title like concat('%', #{keyword}, '%')
+                or p.summary like concat('%', #{keyword}, '%')
+                or b.title like concat('%', #{keyword}, '%')
+                or b.author like concat('%', #{keyword}, '%')
+            )
+        </if>
+    </sql>
+
+    <select id="selectLatestPosts" resultMap="homePostResultMap">
+        select
+            <include refid="publishedPostColumns"/>
+        from posts p
+                 join books b on b.id = p.book_id
+        where p.status = 'PUBLISHED'
+        <include refid="keywordFilter"/>
+        order by p.published_at desc
+        limit #{limit}
+    </select>
+
+    <select id="selectPopularPosts" resultMap="homePostResultMap">
+        select
+            <include refid="publishedPostColumns"/>
+        from posts p
+                 join books b on b.id = p.book_id
+        where p.status = 'PUBLISHED'
+        <include refid="keywordFilter"/>
+        order by p.view_count desc, p.published_at desc
+        limit #{limit}
+    </select>
+
+</mapper>

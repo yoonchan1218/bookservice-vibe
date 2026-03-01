@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">리뷰 상세 | BookLog</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main class="container detail-page" id="postsDetailPage" th:attr="data-slug=${slug}">
+    <p class="flash-message" th:if="${message}" th:text="${message}">댓글이 등록되었습니다.</p>
+
+    <article class="post-detail">
+        <h1 id="postTitle">리뷰를 불러오는 중입니다...</h1>
+        <div class="meta" id="postMeta">
+        </div>
+        <div class="tag-list" id="postTags"></div>
+        <div class="content" id="postContent"></div>
+        <div class="actions">
+            <button type="button" class="btn" id="copyUrlButton">공유 링크 복사</button>
+        </div>
+    </article>
+
+    <section class="related">
+        <h2>비슷한 리뷰</h2>
+        <ul id="relatedPosts">
+        </ul>
+    </section>
+
+    <section class="comments">
+        <h2>댓글</h2>
+        <form method="post" action="/comments" id="commentForm">
+            <input type="hidden" id="commentPostId" name="postId">
+            <input type="hidden" id="commentRedirectSlug" name="redirectSlug">
+            <input type="text" name="writerName" placeholder="이름" required>
+            <textarea name="content" placeholder="댓글을 입력하세요." required></textarea>
+            <button class="btn btn-primary" type="submit">댓글 등록</button>
+        </form>
+
+        <ul class="comment-list" id="commentList">
+        </ul>
+    </section>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<script type="module" src="/js/posts/detail.js"></script>
+</body>
+</html>

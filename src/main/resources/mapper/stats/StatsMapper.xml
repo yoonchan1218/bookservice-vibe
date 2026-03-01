@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookblog.domain.stats.mapper.StatsMapper">
+
+    <sql id="completedDateExpr">
+        COALESCE(b.read_end_date, DATE(b.last_read_at), b.published_date)
+    </sql>
+
+    <select id="findMonthlyCompletedBooks" resultType="com.example.bookblog.domain.stats.vo.MonthlyReadingVO">
+        select
+            month(<include refid="completedDateExpr"/>) as month,
+            count(*) as completed_books
+        from books b
+        where b.reading_status = 'COMPLETED'
+          and <include refid="completedDateExpr"/> is not null
+          and year(<include refid="completedDateExpr"/>) = #{year}
+        group by month(<include refid="completedDateExpr"/>)
+        order by month(<include refid="completedDateExpr"/>) asc
+    </select>
+
+    <select id="findCategoryCompletedBooks" resultType="com.example.bookblog.domain.stats.vo.CategoryCountVO">
+        select
+            b.category as category,
+            count(*) as completed_books
+        from books b
+        where b.reading_status = 'COMPLETED'
+          and <include refid="completedDateExpr"/> is not null
+          and year(<include refid="completedDateExpr"/>) = #{year}
+        group by b.category
+        order by completed_books desc, b.category asc
+    </select>
+
+    <select id="countCompletedBooks" resultType="long">
+        select count(*)
+        from books b
+        where b.reading_status = 'COMPLETED'
+          and <include refid="completedDateExpr"/> is not null
+          and year(<include refid="completedDateExpr"/>) = #{year}
+    </select>
+
+    <select id="findChallengeTargetBooks" resultType="int">
+        select rc.target_books
+        from reading_challenges rc
+        where rc.user_id = #{userId}
+          and rc.challenge_year = #{year}
+        limit 1
+    </select>
+
+    <select id="countActiveReadingDays" resultType="long">
+        select count(distinct rs.session_date)
+        from reading_sessions rs
+        where rs.user_id = #{userId}
+          and year(rs.session_date) = #{year}
+    </select>
+
+    <select id="findDistinctSessionDates" resultType="java.time.LocalDate">
+        select distinct rs.session_date
+        from reading_sessions rs
+        where rs.user_id = #{userId}
+        order by rs.session_date asc
+    </select>
+
+    <select id="findCalendarActivities" resultType="com.example.bookblog.domain.stats.vo.CalendarActivityVO">
+        select
+            rs.session_date,
+            count(*) as session_count,
+            coalesce(sum(rs.pages_read), 0) as total_pages,
+            coalesce(sum(rs.minutes_read), 0) as total_minutes
+        from reading_sessions rs
+        where rs.user_id = #{userId}
+          and year(rs.session_date) = #{year}
+          and month(rs.session_date) = #{month}
+        group by rs.session_date
+        order by rs.session_date asc
+    </select>
+
+</mapper>

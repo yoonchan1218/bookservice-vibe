@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>리뷰 목록 | BookLog</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/post.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main
+        class="container"
+        id="postsListPage"
+        th:attr="data-keyword=${keyword},data-type=${type},data-tag=${tag},data-year=${year},data-sort=${sort},data-page=${page}"
+>
+    <h1>리뷰 목록</h1>
+
+    <form class="filter-form" id="filterForm">
+        <input type="text" name="keyword" placeholder="제목/저자 검색">
+        <input type="text" name="tag" id="postTagInput" list="postTagSuggestionList" placeholder="태그 검색 (쉼표로 다중 입력)">
+        <input type="number" name="year" min="1000" max="9999" step="1" placeholder="발행 연도 (YYYY)">
+        <select name="type" id="typeSelect">
+            <option value="all">전체 타입</option>
+            <option value="REVIEW">서평</option>
+            <option value="READING_NOTE">독서노트</option>
+            <option value="STUDY_NOTE">공부정리</option>
+            <option value="PROJECT_REVIEW">프로젝트회고</option>
+        </select>
+        <select name="sort" id="sortSelect">
+            <option value="relevance">검색 정확도순</option>
+            <option value="latest">최신순</option>
+            <option value="popular">인기순</option>
+            <option value="rating">평점순</option>
+        </select>
+        <button class="btn btn-primary" type="submit">검색</button>
+        <button class="btn" type="button" id="resetFiltersButton">필터 초기화</button>
+    </form>
+    <datalist id="postTagSuggestionList"></datalist>
+    <div class="tag-filter-meta">
+        <p class="tag-filter-help">추천 태그를 클릭하거나 자동완성으로 여러 태그를 입력해 필터를 좁혀보세요.</p>
+        <div class="tag-recommendations" id="postTagRecommendations"></div>
+    </div>
+
+    <p class="list-state" id="postState">리뷰 목록을 불러오는 중입니다...</p>
+
+    <section class="list" id="postList">
+    </section>
+
+    <nav class="pagination" id="pagination">
+    </nav>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<script type="module" src="/js/posts/list.js"></script>
+</body>
+</html>

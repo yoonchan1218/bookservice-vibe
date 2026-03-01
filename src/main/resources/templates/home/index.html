@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookLog | 책 소개 블로그</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+<div th:replace="~{layout/fragments :: header}"></div>
+
+<main class="home-main">
+    <div class="container">
+        <section class="hero-wrap">
+            <div class="hero-panel">
+                <p class="hero-eyebrow">BOOKLOG CURATION LAB</p>
+                <h1>오늘 읽을 책, 3분 안에 결정하세요.</h1>
+                <p class="hero-description">
+                    핵심만 남긴 리뷰 큐레이션으로 다음 독서 후보를 빠르게 비교하세요.
+                    취향이 없어도 고르기 쉬운 홈 경험으로 재구성했습니다.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="/posts">리뷰 탐색 시작</a>
+                    <a class="btn hero-secondary" th:if="${currentUser == null}" href="/auth/signup">회원가입</a>
+                    <a class="btn hero-secondary" th:if="${currentUser != null}" href="/admin/posts/new">리뷰 작성</a>
+                </div>
+                <div class="hero-metrics">
+                    <div>
+                        <strong id="metricLatest">0</strong>
+                        <span>최신 큐레이션</span>
+                    </div>
+                    <div>
+                        <strong id="metricPopular">0</strong>
+                        <span>인기 리뷰</span>
+                    </div>
+                    <div>
+                        <strong id="metricLatency">3m</strong>
+                        <span>평균 탐색 시간</span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="today-pick" id="todayPickBox">
+                <p class="pick-label">TODAY PICK</p>
+                <h2 id="todayPickTitle">리뷰를 불러오는 중입니다...</h2>
+                <p class="pick-summary" id="todayPickSummary">큐레이션 데이터가 로드되면 오늘의 추천 리뷰가 표시됩니다.</p>
+                <dl class="pick-meta" id="todayPickMeta">
+                    <div>
+                        <dt>도서</dt>
+                        <dd id="todayPickBook">-</dd>
+                    </div>
+                    <div>
+                        <dt>저자</dt>
+                        <dd id="todayPickAuthor">-</dd>
+                    </div>
+                </dl>
+                <a class="pick-link" id="todayPickLink" href="/posts">리뷰 목록 보기</a>
+            </aside>
+        </section>
+
+        <section class="category-strip" id="categoryStrip">
+            <button class="category-chip is-active" type="button" data-keyword="">전체</button>
+            <button class="category-chip" type="button" data-keyword="소설">소설 몰아보기</button>
+            <button class="category-chip" type="button" data-keyword="자기계발">자기계발 루틴</button>
+            <button class="category-chip" type="button" data-keyword="기술">기술 실전서</button>
+            <button class="category-chip" type="button" data-keyword="인문">인문 인사이트</button>
+        </section>
+
+        <section class="section-block">
+            <div class="section-headline">
+                <div>
+                    <p class="section-eyebrow">CURATED LATEST</p>
+                    <h2>최신 리뷰 셀렉션</h2>
+                </div>
+                <a href="/posts">전체 리뷰 보기</a>
+            </div>
+
+            <div class="editorial-grid" id="latestGrid"></div>
+        </section>
+
+        <section class="section-block ranking-block">
+            <div class="section-headline">
+                <div>
+                    <p class="section-eyebrow">TREND BOARD</p>
+                    <h2>인기 리뷰 랭킹</h2>
+                </div>
+            </div>
+
+            <div class="ranking-list" id="popularList"></div>
+        </section>
+
+        <section class="onboarding-block" th:if="${currentUser == null}">
+            <div class="onboarding-copy">
+                <p class="section-eyebrow">ONBOARDING</p>
+                <h2>BookLog를 더 잘 쓰는 3단계</h2>
+                <p>계정을 만들고, 관심 키워드로 리뷰를 저장하고, 나만의 독서 맵을 쌓아보세요.</p>
+            </div>
+            <ol class="onboarding-steps">
+                <li><span>1</span> 회원가입 후 프로필 닉네임 설정</li>
+                <li><span>2</span> 관심 키워드로 리뷰 검색 및 비교</li>
+                <li><span>3</span> 읽고 싶은 책을 큐레이션에 저장</li>
+            </ol>
+            <a class="btn btn-primary" href="/auth/signup">지금 시작하기</a>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{layout/fragments :: footer}"></div>
+<script type="module" src="/js/home/home.js"></script>
+</body>
+</html>

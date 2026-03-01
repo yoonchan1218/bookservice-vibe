@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bookblog.domain.tags.mapper.TagMapper">
+
+    <insert id="upsertTag">
+        insert into tags (name, slug)
+        values (#{name}, #{slug})
+        on duplicate key update
+            name = values(name)
+    </insert>
+
+    <select id="findTagIdBySlug" resultType="long">
+        select id
+        from tags
+        where slug = #{slug}
+        limit 1
+    </select>
+
+    <delete id="deletePostTags">
+        delete from post_tags
+        where post_id = #{postId}
+    </delete>
+
+    <insert id="insertPostTag">
+        insert ignore into post_tags (post_id, tag_id)
+        values (#{postId}, #{tagId})
+    </insert>
+
+    <delete id="deleteBookTags">
+        delete from book_tags
+        where book_id = #{bookId}
+    </delete>
+
+    <insert id="insertBookTag">
+        insert ignore into book_tags (book_id, tag_id)
+        values (#{bookId}, #{tagId})
+    </insert>
+
+    <select id="findTagNamesByPostId" resultType="string">
+        select t.name
+        from post_tags pt
+        join tags t on t.id = pt.tag_id
+        where pt.post_id = #{postId}
+        order by t.name asc
+    </select>
+
+    <select id="findTagNamesByBookId" resultType="string">
+        select t.name
+        from book_tags bt
+        join tags t on t.id = bt.tag_id
+        where bt.book_id = #{bookId}
+        order by t.name asc
+    </select>
+
+    <select id="findTagSuggestions" resultType="com.example.bookblog.domain.tags.dto.TagSuggestionDTO">
+        select
+            t.name as name,
+            t.slug as slug,
+            coalesce(u.usage_count, 0) as usageCount
+        from tags t
+        left join (
+            select tag_id, count(*) as usage_count
+            from (
+                select tag_id from post_tags
+                union all
+                select tag_id from book_tags
+            ) usages
+            group by tag_id
+        ) u on u.tag_id = t.id
+        where 1 = 1
+        <if test="keyword != null and keyword != ''">
+            and (
+                t.name like concat('%', #{keyword}, '%')
+                or t.slug like concat('%', #{keyword}, '%')
+            )
+        </if>
+        order by coalesce(u.usage_count, 0) desc, t.name asc
+        limit #{limit}
+    </select>
+
+</mapper>
