@@ -438,6 +438,37 @@
 - 단계 종료 커밋
   - `feat(ui): apply green palette across site styles`
 
+## 2-17) 이번 턴 반영(운영 안정화: 404 재발 원인 확정 + 포트 재조정)
+
+- 404 재발 원인 확정
+  - `18080` 포트에서 앱 기동 실패 재현
+  - `bootRun` 로그에서 확정:
+    - `Web server failed to start. Port 18080 was already in use.`
+- 실행 환경 이슈 추가 확인
+  - `GRADLE_USER_HOME` 미지정 시 Gradle lock 파일 생성 권한 에러 발생
+  - 대응: 실행 시 `GRADLE_USER_HOME=C:/Users/pigch/Desktop/bookservice/.gradle-user-home` 고정
+- 포트 재조정
+  - `application.yml` 서버 포트 변경:
+    - `18080 -> 28080`
+  - 후보 포트 점검 후 `28080` 확정
+- 엔트리포인트 안전 정렬
+  - `BookserviceApplication` 실행 시에도 실제 앱 엔트리(`BookBlogApplication`)로 위임되도록 유지
+- 에러 문서 누적 관리
+  - `error.md`에 재발 케이스 `ERR-2026-03-01-002` 추가
+  - 원인(포트 충돌/권한), 관련 파일, 해결 절차, 검증 결과 기록
+- 재검증 결과
+  - `bootRun --args=--server.port=28080` 스모크:
+    - `GET /` -> `200`
+    - `GET /stats` -> `200`
+  - 접속 기준 URL:
+    - 홈: `http://localhost:28080/`
+    - 통계: `http://localhost:28080/stats`
+- 다음 작업
+  - 상시 실행 스크립트/문서에서 `28080` 기준 URL 일괄 정리
+  - `5단계` 선행 준비(Quotes/Vocabulary DTO/테이블 설계) 진행
+- 단계 종료 커밋
+  - `fix(config): resolve recurring 404 by moving server port to 28080`
+
 ## 3) 페이지 구성 목표
 
 ### 3-1. Home (`/`)

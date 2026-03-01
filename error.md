@@ -67,3 +67,66 @@
 - 에러 발생 시 현재 포트 점유 상태(`Get-NetTCPConnection`)를 먼저 점검한다.
 - 포트 충돌이 반복되면 개발 환경 전용 포트 정책을 문서화한다.
 
+---
+
+## ERR-2026-03-01-002
+
+### 1) 발생 시각
+- 2026-03-01 (로컬 세션, 1차 포트 변경 이후 재발)
+
+### 2) 증상
+- `http://localhost:18080/`, `http://localhost:18080/stats` 접속 시 404 응답이 반복됨.
+- 사용자는 동일 증상으로 다시 "요청한 페이지를 찾을 수 없음"을 확인.
+
+### 3) 영향
+- 앱이 정상 기동했는지와 무관하게 브라우저에서 404가 보여 원인 판단이 지연됨.
+- 실제 서비스 장애 원인(포트 충돌)과 진단 실행 환경 이슈(Gradle 사용자 홈 권한)가 혼재됨.
+
+### 4) 원인 분석
+- 확정 원인 A (서비스 기동 실패):
+  - `server.port=18080`이 외부 프로세스와 충돌하여 Spring Boot가 시작 직후 종료.
+  - 근거 로그(`bootrun.recheck.withhome.out.log`):
+    - `Tomcat initialized with port 18080 (http)`
+    - `APPLICATION FAILED TO START`
+    - `Web server failed to start. Port 18080 was already in use.`
+- 확정 원인 B (진단 과정의 실행 환경 충돌):
+  - `GRADLE_USER_HOME` 미지정 상태에서 `./gradlew bootRun` 실행 시 기본 경로(`C:\Users\CodexSandboxOffline\.gradle`)에 lock 파일 생성 실패.
+  - 근거 로그(`bootrun.recheck.err.log`):
+    - `Could not create parent directory for lock file ... gradle-9.0.0-bin.zip.lck`
+- 참고(직접 원인 아님):
+  - `BookserviceApplication -> BookBlogApplication` 위임 코드는 404 직접 원인이 아님.
+  - 실제 실패 조건은 포트 충돌 + 실행 환경 권한 문제였음.
+
+### 5) 관련 파일/코드
+- 포트 충돌 지점:
+  - `src/main/resources/application.yml`
+    - 변경 전: `server.port: 18080`
+    - 변경 후: `server.port: 28080`
+- 실행 경로/설정:
+  - `./gradlew.bat bootRun --no-daemon`
+  - `GRADLE_USER_HOME` 미지정 시 기본 사용자 홈 경로 lock 파일 생성 실패
+- 메인 엔트리 확인 파일:
+  - `src/main/java/com/example/bookblog/BookBlogApplication.java`
+  - `src/main/java/com/example/bookservice/BookserviceApplication.java`
+  - `build.gradle` (`springBoot.mainClass = 'com.example.bookblog.BookBlogApplication'`)
+
+### 6) 해결 과정
+1. 404 재현 후 `bootRun` 로그를 표준 출력/에러로 분리 수집.
+2. 1차 진단에서 Gradle lock 파일 권한 에러 확인.
+3. `GRADLE_USER_HOME`를 프로젝트 로컬(`C:/Users/pigch/Desktop/bookservice/.gradle-user-home`)로 고정해 재실행.
+4. 재실행 로그에서 `Port 18080 was already in use`를 확정.
+5. 후보 포트(`28080`, `28180`, `29080`, `30080`, `38080`, `48080`, `58080`) 점검 후 `28080` 선택.
+6. `bootRun --args=--server.port=28080` 스모크로 정상 응답(200) 검증.
+7. `application.yml` 기본 포트를 `28080`으로 변경해 충돌 재발 가능성 축소.
+
+### 7) 검증
+- 스모크 결과(28080):
+  - `GET /` -> `200`, 본문에 `BookLog` 포함
+  - `GET /stats` -> `200`, 본문에 `id="statsPage"` 포함
+- 기준 접속 URL 갱신:
+  - 홈: `http://localhost:28080/`
+  - 통계: `http://localhost:28080/stats`
+
+### 8) 재발 방지
+- 개발 실행 명령에 `GRADLE_USER_HOME` 로컬 경로를 명시하여 wrapper lock 권한 충돌을 방지한다.
+- 기본 포트를 `28080`으로 유지하고, 재충돌 시 즉시 점유 PID를 확인 후 포트 정책 문서에 반영한다.
