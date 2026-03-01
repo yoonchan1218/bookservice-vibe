@@ -383,6 +383,32 @@
 - 단계 종료 커밋
   - `feat(project): bootstrap booklog baseline codebase`
 
+## 2-15) 이번 턴 반영(운영 안정화: 포트 충돌 해소 + 에러 기록 체계 도입)
+
+- 포트 충돌 해소
+  - `application.yml` 서버 포트 변경:
+    - `10000 -> 18080`
+  - 목적:
+    - 로컬에서 기존 10000 포트 점유 프로세스와 충돌 방지
+  - `.gitignore` 예외 규칙 추가:
+    - `!src/main/resources/application.yml`
+    - `!src/main/resources/application.yaml`
+    - (`*.yml`, `*.yaml` 무시 정책과 충돌하지 않도록 앱 핵심 설정은 추적 유지)
+- 에러 기록 문서 신설
+  - 신규 파일: `error.md`
+  - 반영 내용:
+    - 에러 관리 규칙(원인/영향/해결/검증 필수 기록)
+    - `/` 404 이슈(실제 원인: 포트 충돌) 분석/해결 과정 상세 기록
+    - 관련 파일/로그 근거 및 재발 방지 항목 포함
+- 접속 URL 기준 변경
+  - 홈: `http://localhost:18080/`
+  - 통계: `http://localhost:18080/stats`
+- 다음 작업
+  - `5단계` 선행 준비: Quotes/Vocabulary 공통 DTO/테이블 초안 설계
+  - `5단계` 선행 준비: 감정/무드 태그 분류 체계(ENUM/테이블) 초안 설계
+- 단계 종료 커밋
+  - `fix(config): move server port and add error log tracking`
+
 ## 3) 페이지 구성 목표
 
 ### 3-1. Home (`/`)
